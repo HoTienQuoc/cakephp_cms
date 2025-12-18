@@ -1,0 +1,53 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cakephp_app
+    ports:
+      - "8765:80"
+    volumes:
+      - ./Cakephp_cms:/var/www/html
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=mysql://cakephp_user:secret@db:3306/cakephp_db
+    networks:
+      - cakephp_net
+
+  db:
+    image: mysql:8.0
+    container_name: cakephp_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: cakephp_db
+      MYSQL_USER: cakephp_user
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - cakephp_net
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: cakephp_phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "8081:80"
+    depends_on:
+      - db
+    networks:
+      - cakephp_net
+
+volumes:
+  db_data:
+
+networks:
+  cakephp_net:
+    driver: bridge
